@@ -1,0 +1,18 @@
+; HOW: Sets the Godot project file schema version to 5 | WHY: Godot 4.x requires config_version=5 for proper parsing | TEST: Run `godot --headless --path . --import` and verify no version mismatch error appears.
+config_version=5
+
+; HOW: Opens the [application] configuration section | WHY: Groups app identity, startup scene, and engine feature flags | TEST: Confirm Godot reads the project name and main scene without warnings.
+[application]
+
+; HOW: Sets config/name to a quoted string | WHY: Gives the window title and OS screen reader a readable application name | TEST: Launch with `godot --path .` and check the window title bar says "Book 1 Accessible Menu".
+config/name="Book 1 Accessible Menu"
+; HOW: Assigns res://main.tscn as run/main_scene | WHY: Tells Godot which scene to load automatically on launch | TEST: Run `godot --path .` with no scene argument and verify the menu opens.
+run/main_scene="res://main.tscn"
+; HOW: Declares a PackedStringArray of feature tags | WHY: Marks the project for Godot 4.8 and Forward Plus rendering | TEST: Run `godot --version` and confirm the major/minor matches 4.8.
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+; HOW: Opens the [gui] configuration section | WHY: Groups global user-interface and accessibility settings | TEST: Inspect Project Settings > GUI after importing headlessly.
+[gui]
+
+; HOW: Sets common/accessibility_enabled to boolean true | WHY: Turns on Godot's built-in screen reader bridge (AccessibilityServer / AccessKit) | TEST: Open NVDA Speech Viewer while the game runs and confirm button names and roles appear.
+common/accessibility_enabled=true

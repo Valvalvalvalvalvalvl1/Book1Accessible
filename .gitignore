@@ -1,0 +1,6 @@
+# HOW: Matches the .godot/ directory anywhere in the repo | WHY: Prevents Godot's auto-generated cache files from cluttering Git history | TEST: Run `git status` after `godot --headless --path . --import` and confirm `.godot/` is not listed.
+.godot/
+# HOW: Matches all files ending with .translation | WHY: Excludes compiled translation binaries generated during import | TEST: Create a dummy `test.translation` file and verify `git status` ignores it.
+*.translation
+# HOW: Matches the exact filename export_presets.cfg | WHY: Keeps machine-specific export paths and signing settings out of source control | TEST: Check `git check-ignore export_presets.cfg` and confirm it prints `export_presets.cfg`.
+export_presets.cfg

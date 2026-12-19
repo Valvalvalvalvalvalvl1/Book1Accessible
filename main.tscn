@@ -1,0 +1,85 @@
+; HOW: Declares a Godot text scene header with 2 resources, format 3, and a unique ID | WHY: Identifies the file as a valid Godot 4 PackedScene | TEST: Verify `load("res://main.tscn")` in test_menu.gd does not return null.
+[gd_scene load_steps=2 format=3 uid="uid://book1accessiblemenu"]
+
+; HOW: Links external GDScript file res://main.gd as resource ID 1_main | WHY: Lets the root Control node attach menu logic from a separate script | TEST: Check that renaming main.gd causes a load error in headless tests.
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+
+; HOW: Defines the root node named Main of type Control | WHY: Provides a full-viewport UI container for accessible focus and layout | TEST: Confirm `menu` instantiates without errors in test_menu.gd.
+[node name="Main" type="Control"]
+; HOW: Sets layout_mode to 3 (Anchors) | WHY: Enables anchor-based resizing across window sizes | TEST: Resize the game window and confirm the menu stays centered.
+layout_mode = 3
+; HOW: Uses anchors_preset 15 (Full Rect) | WHY: Stretches the root node to match all four window edges | TEST: Maximize the window and confirm buttons remain centered.
+anchors_preset = 15
+; HOW: Pins right anchor to 1.0 (right edge) | WHY: Completes horizontal stretch for Full Rect | TEST: Resize horizontally and confirm layout follows.
+anchor_right = 1.0
+; HOW: Pins bottom anchor to 1.0 (bottom edge) | WHY: Completes vertical stretch for Full Rect | TEST: Resize vertically and confirm layout follows.
+anchor_bottom = 1.0
+; HOW: Sets grow_horizontal to 2 (Both directions) | WHY: Keeps content expansion balanced horizontally | TEST: Inspect sizing behavior on window resize.
+grow_horizontal = 2
+; HOW: Sets grow_vertical to 2 (Both directions) | WHY: Keeps content expansion balanced vertically | TEST: Inspect sizing behavior on window resize.
+grow_vertical = 2
+; HOW: Attaches ExtResource("1_main") to the root node | WHY: Runs main.gd when the scene enters the tree | TEST: Confirm Start Story and Help buttons update StatusLabel when pressed.
+script = ExtResource("1_main")
+
+; HOW: Creates a VBoxContainer child named MenuContainer | WHY: Stacks the status label and menu buttons vertically with automatic spacing | TEST: Confirm buttons appear top-to-bottom in tab order.
+[node name="MenuContainer" type="VBoxContainer" parent="."]
+; HOW: Sets layout_mode to 1 (Anchors inside parent) | WHY: Centers the container relative to the root Control | TEST: Resize window and verify MenuContainer remains centered.
+layout_mode = 1
+; HOW: Applies anchors_preset 8 (Center) | WHY: Anchors the box to the middle of the screen | TEST: Launch game and check visual centering.
+anchors_preset = 8
+; HOW: Sets left anchor to 0.5 (horizontal center) | WHY: Positions container horizontally at midpoint | TEST: Confirm horizontal centering visually.
+anchor_left = 0.5
+; HOW: Sets top anchor to 0.5 (vertical center) | WHY: Positions container vertically at midpoint | TEST: Confirm vertical centering visually.
+anchor_top = 0.5
+; HOW: Sets right anchor to 0.5 (horizontal center) | WHY: Keeps container anchored as a centered box | TEST: Confirm box does not stretch across the whole screen.
+anchor_right = 0.5
+; HOW: Sets bottom anchor to 0.5 (vertical center) | WHY: Keeps vertical box anchored at midpoint | TEST: Confirm box height fits its content cleanly.
+anchor_bottom = 0.5
+; HOW: Offsets left edge -150 px from center | WHY: Gives the menu container a 300 px horizontal width | TEST: Confirm text fits without awkward clipping.
+offset_left = -150.0
+; HOW: Offsets top edge -100 px from center | WHY: Gives the menu container a 200 px vertical height | TEST: Confirm all controls stay inside bounds.
+offset_top = -100.0
+; HOW: Offsets right edge +150 px from center | WHY: Completes the 300 px centered width | TEST: Check visual symmetry horizontally.
+offset_right = 150.0
+; HOW: Offsets bottom edge +100 px from center | WHY: Completes the 200 px centered height | TEST: Check visual symmetry vertically.
+offset_bottom = 100.0
+; HOW: Sets grow_horizontal to 2 (Both directions) | WHY: Lets container expand evenly if text wraps wider | TEST: Put longer text in StatusLabel and verify it stays centered.
+grow_horizontal = 2
+; HOW: Sets grow_vertical to 2 (Both directions) | WHY: Lets container expand evenly if more buttons are added | TEST: Verify buttons do not clip vertically.
+grow_vertical = 2
+
+; HOW: Defines a Label child named StatusLabel | WHY: Displays current menu instructions and state feedback text | TEST: Confirm `menu.get_node_or_null("%StatusLabel")` is non-null in test_menu.gd.
+[node name="StatusLabel" type="Label" parent="MenuContainer"]
+; HOW: Enables scene-unique name lookup (%StatusLabel) | WHY: Lets scripts reference the label even if reparented later | TEST: Confirm `%StatusLabel` resolves in main.gd and test_menu.gd.
+unique_name_in_owner = true
+; HOW: Sets layout_mode to 2 (Container-controlled) | WHY: Lets VBoxContainer manage size and position automatically | TEST: Confirm label sits cleanly above Start Story button.
+layout_mode = 2
+; HOW: Sets initial label text string | WHY: Gives immediate navigation guidance on launch | TEST: Verify the initial text reads "Main Menu. Use Tab or Up and Down arrows to navigate."
+text = "Main Menu. Use Tab or Up and Down arrows to navigate."
+
+; HOW: Defines a Button child named StartButton | WHY: Lets the user activate the story transition via keyboard or click | TEST: Confirm initial focus lands on Start Story on launch.
+[node name="StartButton" type="Button" parent="MenuContainer"]
+; HOW: Enables scene-unique name lookup (%StartButton) | WHY: Decouples script lookup from container hierarchy | TEST: Verify `menu.get_node_or_null("%StartButton")` passes in test_menu.gd.
+unique_name_in_owner = true
+; HOW: Sets layout_mode to 2 (Container-controlled) | WHY: Lets VBoxContainer arrange the button vertically | TEST: Confirm button sits below StatusLabel.
+layout_mode = 2
+; HOW: Sets the button's visible and accessible label text | WHY: Screen readers announce "Start Story button" | TEST: Check NVDA Speech Viewer on launch.
+text = "Start Story"
+
+; HOW: Defines a Button child named HelpButton | WHY: Displays keyboard control help without leaving the menu | TEST: Confirm Tab or Down Arrow moves focus from Start Story to Help.
+[node name="HelpButton" type="Button" parent="MenuContainer"]
+; HOW: Enables scene-unique name lookup (%HelpButton) | WHY: Decouples script lookup from hierarchy | TEST: Verify `menu.get_node_or_null("%HelpButton")` passes in test_menu.gd.
+unique_name_in_owner = true
+; HOW: Sets layout_mode to 2 (Container-controlled) | WHY: Lets VBoxContainer stack it under StartButton | TEST: Confirm button sits between Start Story and Quit.
+layout_mode = 2
+; HOW: Sets the button's visible and accessible label text | WHY: Screen readers announce "Help button" | TEST: Press Tab once and inspect NVDA Speech Viewer.
+text = "Help"
+
+; HOW: Defines a Button child named QuitButton | WHY: Lets keyboard users exit the game cleanly | TEST: Confirm Tab twice reaches Quit and Enter/Space closes the window.
+[node name="QuitButton" type="Button" parent="MenuContainer"]
+; HOW: Enables scene-unique name lookup (%QuitButton) | WHY: Matches the lookup pattern used by sibling buttons | TEST: Verify `%QuitButton` is valid in main.gd.
+unique_name_in_owner = true
+; HOW: Sets layout_mode to 2 (Container-controlled) | WHY: Lets VBoxContainer place Quit at the bottom | TEST: Confirm Quit is the last focusable button.
+layout_mode = 2
+; HOW: Sets the button's visible and accessible label text | WHY: Screen readers announce "Quit button" | TEST: Press Down Arrow from Help and check NVDA Speech Viewer.
+text = "Quit"
